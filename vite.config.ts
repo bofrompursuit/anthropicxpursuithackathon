@@ -6,14 +6,14 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 const DEMO = {
   live: false,
   campaigns: [
-    { id: 1, title: 'Winter Coat Drive', raised: 7420, goal: 10000, donors: 138 },
-    { id: 2, title: 'Pursuit Fellows Laptop Fund', raised: 18350, goal: 25000, donors: 212 },
-    { id: 3, title: 'Community Meal Night', raised: 2960, goal: 3000, donors: 61 },
+    { id: 1, title: 'Queens Pantry Fund', raised: 4820, goal: 7500, donors: 96 },
+    { id: 2, title: 'Winter Coat Drive', raised: 3150, goal: 5000, donors: 71 },
+    { id: 3, title: 'Bagels for Volunteers', raised: 640, goal: 800, donors: 38 },
   ],
   recent: [
     { name: 'Maya R.', amount: 50, campaign: 'Winter Coat Drive' },
-    { name: 'Andre T.', amount: 250, campaign: 'Pursuit Fellows Laptop Fund' },
-    { name: 'Priya S.', amount: 25, campaign: 'Community Meal Night' },
+    { name: 'Andre T.', amount: 250, campaign: 'Queens Pantry Fund' },
+    { name: 'Priya S.', amount: 25, campaign: 'Bagels for Volunteers' },
     { name: 'Jordan K.', amount: 100, campaign: 'Winter Coat Drive' },
   ],
 }
