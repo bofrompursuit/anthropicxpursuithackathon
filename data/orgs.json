@@ -1,0 +1,90 @@
+{
+  "_comment": "Cached ProPublica snapshot. propublica.* fields come straight from https://projects.propublica.org/nonprofits/api/v2/organizations/{ein}.json (revenue/year = newest filing WITH data). team_notes are invisible to Claude and the UI until verified:true with a source_url.",
+  "snapshot_taken": "2026-12-17",
+  "orgs": [
+    {
+      "ein": "86-2548475",
+      "display_name": "Astoria Food Pantry Inc",
+      "short_name": "Astoria Food Pantry",
+      "propublica": {
+        "name": "Astoria Food Pantry Inc",
+        "city": "Astoria",
+        "state": "NY",
+        "zipcode": "11103-3772",
+        "ntee_code": "K31",
+        "subsection_code": 3,
+        "latest_filing_year": 2024,
+        "latest_revenue": 272752
+      },
+      "team_notes": [
+        {
+          "id": "contact_email",
+          "text": "",
+          "email": "",
+          "source_url": "",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "ein": "11-3071518",
+      "display_name": "Commonpoint NY Inc",
+      "short_name": "Commonpoint",
+      "propublica": {
+        "name": "Commonpoint Ny Inc",
+        "city": "Little Neck",
+        "state": "NY",
+        "zipcode": "11362-2530",
+        "ntee_code": "P270",
+        "subsection_code": 3,
+        "latest_filing_year": 2024,
+        "latest_revenue": 81771501
+      },
+      "team_notes": [
+        {
+          "id": "digital_food_pantry",
+          "text": "Runs a Digital Food Pantry.",
+          "source_url": "",
+          "verified": false
+        },
+        {
+          "id": "contact_email",
+          "text": "",
+          "email": "",
+          "source_url": "",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "ein": "51-0189327",
+      "display_name": "Sunnyside Community Services Inc",
+      "short_name": "Sunnyside Community Services",
+      "propublica": {
+        "name": "Sunnyside Community Services Inc",
+        "city": "Sunnyside",
+        "state": "NY",
+        "zipcode": "11104-4316",
+        "ntee_code": null,
+        "subsection_code": 3,
+        "latest_filing_year": 2024,
+        "latest_revenue": 19118877
+      },
+      "team_notes": [
+        {
+          "id": "older_adult_meals",
+          "text": "Runs older-adult meal programs.",
+          "source_url": "",
+          "verified": false
+        },
+        {
+          "id": "contact_email",
+          "text": "",
+          "email": "",
+          "source_url": "",
+          "verified": false
+        }
+      ]
+    }
+  ]
+}
