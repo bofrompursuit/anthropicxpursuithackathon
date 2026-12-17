@@ -18,6 +18,29 @@ const DEMO = {
   ],
 }
 
+// ElevenLabs text-to-speech proxy (free tier works). Key stays server-side.
+function tts(key?: string, voice = 'pNInz6obpgDQGcFmaJgB'): Plugin {
+  return {
+    name: 'elevenlabs-tts',
+    configureServer(server) {
+      server.middlewares.use('/api/tts', async (req, res) => {
+        if (!key) { res.statusCode = 501; return res.end('no key') }
+        let body = ''
+        for await (const c of req) body += c
+        const { text } = JSON.parse(body || '{}')
+        const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+          method: 'POST',
+          headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+          body: JSON.stringify({ text, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.35, similarity_boost: 0.8, style: 0.6 } }),
+        })
+        if (!r.ok) { res.statusCode = r.status; return res.end(await r.text()) }
+        res.setHeader('Content-Type', 'audio/mpeg')
+        res.end(Buffer.from(await r.arrayBuffer()))
+      })
+    },
+  }
+}
+
 function givebutter(key?: string): Plugin {
   const gb = async (path: string) => {
     const r = await fetch(`https://api.givebutter.com/v1/${path}`, {
@@ -60,5 +83,5 @@ function givebutter(key?: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  return { plugins: [react(), givebutter(env.GIVEBUTTER_API_KEY)] }
+  return { plugins: [react(), givebutter(env.GIVEBUTTER_API_KEY), tts(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID || undefined)] }
 })

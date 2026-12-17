@@ -104,17 +104,40 @@ function openEmail(q: Quest) {
 const SpeechRec: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
 function pickVoice() {
   const vs = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'))
-  return vs.find((v) => /Fred|Ralph|Daniel|Google US English|Samantha/.test(v.name)) ?? vs[0]
+  return vs.find((v) => /Reed \(English \(US|Rocko \(English \(US|Eddy \(English \(US|Google US English|Alex|Daniel/.test(v.name)) ?? vs[0]
 }
-function speak(text: string) {
+// Polished voice: ElevenLabs via /api/tts. Falls back to the free browser voice if no key.
+let audio: HTMLAudioElement | null = null
+let useCloud = true
+function stopSpeaking() { audio?.pause(); audio = null; window.speechSynthesis?.cancel() }
+function nyc(text: string) {
+  // Nudge the delivery toward a New Yawk pigeon.
+  return text.replace(/^Coo[.!?]?\s*/, 'Coo... ').replace(/\bYou\b/g, 'Ya').replace(/\byou\b/g, 'ya')
+}
+function browserSpeak(text: string) {
   if (!('speechSynthesis' in window)) return
-  speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text.replace(/^Coo[.!?]?/, 'Coo,'))
+  const u = new SpeechSynthesisUtterance(text)
   const v = pickVoice()
   if (v) u.voice = v
-  u.pitch = 0.85
-  u.rate = 1.05
+  u.pitch = 0.8
+  u.rate = 1.1
   speechSynthesis.speak(u)
+}
+async function speak(text: string) {
+  stopSpeaking()
+  const line = nyc(text)
+  if (useCloud) {
+    try {
+      const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: line }) })
+      if (r.ok) {
+        audio = new Audio(URL.createObjectURL(await r.blob()))
+        await audio.play()
+        return
+      }
+      if (r.status === 501) useCloud = false
+    } catch { /* fall through */ }
+  }
+  browserSpeak(line)
 }
 
 /* ---------- UI pieces ---------- */
@@ -532,7 +555,7 @@ export default function App() {
   const toggleMic = () => {
     if (!SpeechRec) return showToast('Voice input needs Chrome or Edge')
     if (listening) return recRef.current?.stop()
-    speechSynthesis.cancel()
+    stopSpeaking()
     const r = new SpeechRec()
     r.lang = 'en-US'
     r.interimResults = true
@@ -585,7 +608,7 @@ export default function App() {
         <section className="theater relative overflow-hidden lg:h-full lg:w-[70%]" aria-label="Chat with the pigeon">
           <img src={BG} alt="" className="absolute inset-0 size-full object-cover object-[50%_100%] select-none" draggable={false} />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-black/40 via-black/20 to-transparent" />
-          <button type="button" className="comic voice-toggle" onClick={() => { if (voiceOn) speechSynthesis.cancel(); setVoiceOn((v) => !v) }} aria-pressed={voiceOn}>
+          <button type="button" className="comic voice-toggle" onClick={() => { if (voiceOn) stopSpeaking(); setVoiceOn((v) => !v) }} aria-pressed={voiceOn}>
             {voiceOn ? '🔊 Pigeon talks' : '🔇 Muted'}
           </button>
           <div className="pigeon-stage absolute z-10 hidden lg:block">
