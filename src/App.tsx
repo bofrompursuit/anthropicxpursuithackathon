@@ -565,17 +565,39 @@ export default function App() {
     }
   }
 
-  const handleText = (raw: string) => {
+  // Scripted replies: instant, offline fallback when Claude is unavailable.
+  const scripted = (t: string): Turn => {
+    const s = t.toLowerCase()
+    if (/donat|raised|money|fundrais|givebutter|dollar/.test(s)) return { user: t, reply: givingReply(giving) }
+    if (s.includes('sunnyside') || s.includes('local')) return { user: t, reply: 'Coo. Close to home. Smart bird.', quest: quest('sunnyside') }
+    if (s.includes('talk') || s.includes('people')) return { user: t, reply: 'Coo. A talker. Go use that mouth for good.', quest: quest('commonpoint') }
+    if (s.includes('15') || s.includes('fifteen') || s.includes('minute') || s.includes('quick')) return { user: t, reply: "Coo. Fifteen minutes. That's one pigeon lunch.", quest: softQuest('astoria') }
+    if (s.includes('astoria') || s.includes('hour') || s.includes('saturday')) return { user: t, reply: 'Coo. Two free hours on a Saturday? Look at you.', quest: quest('astoria'), level: 1 }
+    return { user: t, reply: "Coo. Couldn't hear you over the bus. Here's something anyway.", quest: quest(lastOrg.current) }
+  }
+
+  // Free text goes to Claude (in character); falls back to the scripted pigeon on any failure.
+  const handleText = async (raw: string) => {
     const t = raw.trim()
     if (!t || typing) return
     setInput('')
-    const s = t.toLowerCase()
-    if (/donat|raised|money|fundrais|givebutter|dollar/.test(s)) turn({ user: t, reply: givingReply(giving) })
-    else if (s.includes('sunnyside') || s.includes('local')) turn({ user: t, reply: 'Coo. Close to home. Smart bird.', quest: quest('sunnyside') })
-    else if (s.includes('talk') || s.includes('people')) turn({ user: t, reply: 'Coo. A talker. Go use that mouth for good.', quest: quest('commonpoint') })
-    else if (s.includes('15') || s.includes('fifteen') || s.includes('minute') || s.includes('quick')) turn({ user: t, reply: "Coo. Fifteen minutes. That's one pigeon lunch.", quest: softQuest('astoria') })
-    else if (s.includes('astoria') || s.includes('hour') || s.includes('saturday')) turn({ user: t, reply: 'Coo. Two free hours on a Saturday? Look at you.', quest: quest('astoria'), level: 1 })
-    else turn({ user: t, reply: "Coo. Couldn't hear you over the bus. Here's something anyway.", quest: quest(lastOrg.current) })
+    setMsgs((m) => [...m, { id: uid('m'), kind: 'user', text: t }])
+    setTyping(true)
+    const history = [...msgs, { kind: 'user', text: t } as Msg]
+      .filter((m): m is Extract<Msg, { text: string }> => m.kind !== 'quest')
+      .map((m) => ({ role: m.kind === 'user' ? 'user' : 'assistant', content: m.text }))
+    while (history.length && history[0].role !== 'user') history.shift()
+    let next: Turn
+    try {
+      const r = await fetch('/api/pigeon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) })
+      if (!r.ok) throw new Error(String(r.status))
+      const p = (await r.json()) as { reply: string; org: OrgKey | null; quick: boolean }
+      next = { reply: p.reply, quest: p.org ? (p.quick ? softQuest(p.org) : quest(p.org)) : undefined, level: p.org ? 1 : undefined, delay: 0 }
+    } catch {
+      next = { ...scripted(t), user: undefined, delay: 600 }
+    }
+    setTyping(false)
+    turn(next)
   }
 
   const onSend = (e: FormEvent) => { e.preventDefault(); handleText(input) }
