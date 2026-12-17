@@ -106,10 +106,20 @@ function pickVoice() {
   const vs = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'))
   return vs.find((v) => /Reed \(English \(US|Rocko \(English \(US|Eddy \(English \(US|Google US English|Alex|Daniel/.test(v.name)) ?? vs[0]
 }
-// Polished voice: ElevenLabs via /api/tts. Falls back to the free browser voice if no key.
+// Free neural voice (Piper "Ryan", runs in the browser, no API key).
+// The free browser voice covers the few seconds while the model downloads.
+const NEURAL_VOICE = 'en_US-ryan-medium'
 let audio: HTMLAudioElement | null = null
-let useCloud = true
-function stopSpeaking() { audio?.pause(); audio = null; window.speechSynthesis?.cancel() }
+let neural: typeof import('@diffusionstudio/vits-web') | null = null
+let neuralLoading: Promise<void> | null = null
+let speakSeq = 0
+export function warmVoice() {
+  neuralLoading ??= import('@diffusionstudio/vits-web')
+    .then(async (m) => { await m.download(NEURAL_VOICE); neural = m })
+    .catch((e) => console.warn('[voice] neural voice unavailable, using browser voice', e))
+  return neuralLoading
+}
+function stopSpeaking() { speakSeq++; audio?.pause(); audio = null; window.speechSynthesis?.cancel() }
 function nyc(text: string) {
   // Nudge the delivery toward a New Yawk pigeon.
   return text.replace(/^Coo[.!?]?\s*/, 'Coo... ').replace(/\bYou\b/g, 'Ya').replace(/\byou\b/g, 'ya')
@@ -125,17 +135,17 @@ function browserSpeak(text: string) {
 }
 async function speak(text: string) {
   stopSpeaking()
+  const my = speakSeq
   const line = nyc(text)
-  if (useCloud) {
+  if (neural) {
     try {
-      const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: line }) })
-      if (r.ok) {
-        audio = new Audio(URL.createObjectURL(await r.blob()))
-        await audio.play()
-        return
-      }
-      if (r.status === 501) useCloud = false
-    } catch { /* fall through */ }
+      const wav = await neural.predict({ text: line, voiceId: NEURAL_VOICE })
+      if (my !== speakSeq) return
+      audio = new Audio(URL.createObjectURL(wav))
+      audio.playbackRate = 1.08
+      await audio.play()
+      return
+    } catch (e) { console.warn('[voice]', e) }
   }
   browserSpeak(line)
 }
@@ -429,6 +439,23 @@ function LogHours({ onClose, onSubmit }: { onClose: () => void; onSubmit: (v: { 
   )
 }
 
+function Splash({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="splash-backdrop" onMouseDown={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Welcome" className="comic anim-slide-in splash-card" onMouseDown={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} aria-label="Close" className="splash-x">×</button>
+        <img src="/assets/nyc-pigeon.jpeg" alt="A pigeon in a Yankees cap and Timberland boots leaning on a wall. NYC pigeons are built different. Chirping ya heard." />
+        <Btn onClick={onClose} className="w-full py-3 text-[19px]">Let's get to work</Btn>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- App ---------- */
 const CHIPS = ['Put me to work', 'I like talking to people', 'Keep it local', "I've only got 15 minutes", 'Show me another org', 'Reroll', 'Toss Bagel', "Who's donating?"]
 const GREETING = 'Coo. Saw you eyeing that half-eaten bagel. Respect. Now do something nice before I judge your sneakers.'
@@ -459,6 +486,7 @@ export default function App() {
   const [bagel, setBagel] = useState(0)
   const [input, setInput] = useState('')
   const [voiceOn, setVoiceOn] = useState(true)
+  const [splash, setSplash] = useState(true)
   const [listening, setListening] = useState(false)
   const [giving, setGiving] = useState<Giving | null>(null)
   const lastOrg = useRef<OrgKey>('astoria')
@@ -473,7 +501,7 @@ export default function App() {
 
   useEffect(() => { fetch('/api/giving').then((r) => r.json()).then(setGiving).catch(() => {}) }, [])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  useEffect(() => { speechSynthesis?.getVoices() }, [])
+  useEffect(() => { speechSynthesis?.getVoices(); warmVoice() }, [])
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)) }
 
   const lastPigeon = [...msgs].reverse().find((m) => m.kind === 'pigeon') as { id: string; text: string } | undefined
@@ -658,6 +686,7 @@ export default function App() {
         <MissionBoard hours={hours} total={tweened} checkins={checkins} giving={giving} />
       </main>
 
+      {splash && <Splash onClose={() => { setSplash(false); speak(GREETING) }} />}
       {logOpen && <LogHours onClose={() => setLogOpen(false)} onSubmit={submitHours} />}
       {confetti > 0 && <Feathers key={confetti} />}
       {toast && <div key={toast.id} role="status" className="comic anim-toast fixed bottom-6 left-1/2 z-[70] rounded-full bg-ink px-5 py-3 font-display text-[18px] font-semibold text-white">{toast.text}</div>}
