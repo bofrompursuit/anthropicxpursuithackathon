@@ -10,7 +10,7 @@ export async function synth(text: string, key?: string, voice?: string): Promise
     body: JSON.stringify({
       text: text.slice(0, 400),
       model_id: 'eleven_flash_v2_5',
-      voice_settings: { stability: 0.35, similarity_boost: 0.8, style: 0.6 },
+      voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.75 },
     }),
   })
   if (!r.ok) {

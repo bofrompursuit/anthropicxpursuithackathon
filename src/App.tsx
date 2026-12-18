@@ -120,9 +120,18 @@ export function warmVoice() {
   return neuralLoading
 }
 function stopSpeaking() { speakSeq++; audio?.pause(); audio = null; window.speechSynthesis?.cancel() }
+// Spell lines the way a Queens pigeon says them, so any voice leans into the accent.
+const QUEENS: [RegExp, string][] = [
+  [/\btalker\b/gi, 'tawkah'], [/\btalking\b/gi, 'tawkin'], [/\btalk\b/gi, 'tawk'],
+  [/\bcoffee\b/gi, 'cawfee'], [/\bdog\b/gi, 'dawg'], [/\bover\b/gi, 'ovah'], [/\bhere\b/gi, 'heah'],
+  [/\bgoing to\b/gi, 'gonna'], [/\bsomething\b/gi, 'somethin'], [/\bnothing\b/gi, 'nothin'],
+  [/\bsidewalk\b/gi, 'sidewawk'], [/\bbetter\b/gi, 'bettah'], [/\bnever\b/gi, 'nevah'], [/\bafter\b/gi, 'aftah'],
+  [/\bYou\b/g, 'Ya'], [/\byou\b/g, 'ya'], [/\byour\b/gi, 'ya'],
+]
 function nyc(text: string) {
-  // Nudge the delivery toward a New Yawk pigeon.
-  return text.replace(/^Coo[.!?]?\s*/, 'Coo... ').replace(/\bYou\b/g, 'Ya').replace(/\byou\b/g, 'ya')
+  let t = text.replace(/^Coo[.!?]?\s*/, 'Coo... ')
+  for (const [re, s] of QUEENS) t = t.replace(re, s)
+  return t
 }
 function browserSpeak(text: string) {
   if (!('speechSynthesis' in window)) return
