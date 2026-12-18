@@ -121,7 +121,7 @@ export function warmVoice() {
     .catch((e) => console.warn('[voice] neural voice unavailable, using browser voice', e))
   return neuralLoading
 }
-function stopSpeaking() { speakSeq++; audio?.pause(); audio = null; window.speechSynthesis?.cancel() }
+function stopSpeaking() { speakSeq++; audio?.pause(); window.speechSynthesis?.cancel() }
 // Spell lines the way a Queens pigeon says them, so any voice leans into the accent.
 const QUEENS: [RegExp, string][] = [
   [/\btalker\b/gi, 'tawkah'], [/\btalking\b/gi, 'tawkin'], [/\btalk\b/gi, 'tawk'],
@@ -144,24 +144,33 @@ function browserSpeak(text: string) {
   u.rate = 1.1
   speechSynthesis.speak(u)
 }
-let cloudVoice = true // ElevenLabs via /api/tts; turns off after a failure so we don't keep waiting on it
+let cloudVoice = true // ElevenLabs via /api/tts; off only if the server says it's unavailable
+// One reusable <audio> element, unlocked on the first tap, so iOS lets later lines play.
+const player = typeof Audio !== 'undefined' ? new Audio() : null
+if (player) { player.preload = 'auto'; (player as any).playsInline = true }
+export function unlockAudio() {
+  if (!player) return
+  player.src = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq'
+  player.play().catch(() => {})
+}
 async function speak(text: string) {
   stopSpeaking()
   const my = speakSeq
   const line = nyc(text)
-  if (cloudVoice) {
+  if (cloudVoice && player) {
     try {
       const r = await fetch(`${API}/api/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: line }) })
       if (my !== speakSeq) return
       if (r.ok) {
         const blob = await r.blob()
         if (my !== speakSeq) return
-        audio = new Audio(URL.createObjectURL(blob))
-        await audio.play()
+        player.src = URL.createObjectURL(blob)
+        audio = player
+        await player.play()
         return
       }
-      cloudVoice = false
-    } catch { cloudVoice = false }
+      if (r.status === 503) cloudVoice = false
+    } catch (e) { console.warn('[voice] ElevenLabs playback failed, using backup voice', e) }
   }
   if (neural) {
     try {
@@ -751,7 +760,7 @@ export default function App() {
         {BUILDERS.map((b, i) => <span key={b} className="whitespace-nowrap">{b}{i < BUILDERS.length - 1 ? ' | ' : ''}</span>)}
       </footer>
 
-      {splash && <Splash onClose={() => { setSplash(false); speak(GREETING) }} />}
+      {splash && <Splash onClose={() => { unlockAudio(); setSplash(false); speak(GREETING) }} />}
       {logOpen && <LogHours onClose={() => setLogOpen(false)} onSubmit={submitHours} />}
       {confetti > 0 && <Feathers key={confetti} />}
       {toast && <div key={toast.id} role="status" className="comic anim-toast fixed bottom-6 left-1/2 z-[70] rounded-full bg-ink px-5 py-3 font-display text-[18px] font-semibold text-white">{toast.text}</div>}
