@@ -5,3 +5,8 @@ node_modules/
 .vercel
 dist/
 .next/
+
+# iOS build artifacts
+ios/App/App/public/
+ios/App/build/
+ios/DerivedData/

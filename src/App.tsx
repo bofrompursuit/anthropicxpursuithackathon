@@ -26,6 +26,8 @@ const PIGEON_ALTS = [
 ]
 const GOAL = 50
 const BG = '/bg/street-bg-v2.jpg'
+// Empty on the web (same origin); the iOS app build points this at the live site.
+const API = import.meta.env.VITE_API_BASE ?? ''
 let seq = 0
 const uid = (p: string) => `${p}-${++seq}`
 const QUESTS: Record<OrgKey, [string, number]> = {
@@ -149,7 +151,7 @@ async function speak(text: string) {
   const line = nyc(text)
   if (cloudVoice) {
     try {
-      const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: line }) })
+      const r = await fetch(`${API}/api/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: line }) })
       if (my !== speakSeq) return
       if (r.ok) {
         const blob = await r.blob()
@@ -483,6 +485,7 @@ function Splash({ onClose }: { onClose: () => void }) {
 
 /* ---------- App ---------- */
 const CHIPS = ['Put me to work', 'I like talking to people', 'Keep it local', "I've only got 15 minutes", 'Show me another org', 'Reroll', 'Toss Bagel', "Who's donating?"]
+const BUILDERS = ['Jillian Krebsbach', 'Eric Liu', 'Anastasiya Glegg', 'Kamal Mohamed', 'Bo Moldenhauer']
 const GREETING = 'Coo. Saw you eyeing that half-eaten bagel. Respect. Now do something nice before I judge your sneakers.'
 type Turn = { user?: string; reply: string; quest?: Quest; level?: number; delay?: number }
 
@@ -525,7 +528,7 @@ export default function App() {
   const totalHours = hours.astoria + hours.sunnyside + hours.commonpoint
   const tweened = useTween(totalHours, reduced)
 
-  useEffect(() => { fetch('/api/giving').then((r) => r.json()).then(setGiving).catch(() => {}) }, [])
+  useEffect(() => { fetch(`${API}/api/giving`).then((r) => r.json()).then(setGiving).catch(() => {}) }, [])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   useEffect(() => { speechSynthesis?.getVoices(); warmVoice() }, [])
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)) }
@@ -615,7 +618,7 @@ export default function App() {
     while (history.length && history[0].role !== 'user') history.shift()
     let next: Turn
     try {
-      const r = await fetch('/api/pigeon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) })
+      const r = await fetch(`${API}/api/pigeon`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) })
       if (!r.ok) throw new Error(String(r.status))
       const p = (await r.json()) as { reply: string; org: OrgKey | null; quick: boolean }
       next = { reply: p.reply, quest: p.org ? (p.quick ? softQuest(p.org) : quest(p.org)) : undefined, delay: 0 }
@@ -675,8 +678,8 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-card lg:h-screen lg:overflow-hidden">
-      <header className="relative z-30 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b-[3px] border-ink bg-card px-5 py-3 lg:h-[72px] lg:flex-nowrap lg:px-6 lg:py-0">
+    <div className="app-root flex min-h-screen flex-col bg-card lg:h-screen lg:overflow-hidden">
+      <header className="app-header relative z-30 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b-[3px] border-ink bg-card px-5 py-3 lg:h-[72px] lg:flex-nowrap lg:px-6 lg:py-0">
         <p className="font-display text-[22px] leading-none font-bold tracking-wide lg:text-[24px]">
           PIGEON <span className="text-[15px] font-semibold text-ink/55">OF</span> <span className="text-scarf-red">GENER</span><span className="text-scarf-green">OSITY</span>
         </p>
@@ -742,6 +745,11 @@ export default function App() {
         </section>
         <MissionBoard hours={hours} total={tweened} checkins={checkins} giving={giving} />
       </main>
+
+      <footer className="app-footer">
+        Builders:{' '}
+        {BUILDERS.map((b, i) => <span key={b} className="whitespace-nowrap">{b}{i < BUILDERS.length - 1 ? ' | ' : ''}</span>)}
+      </footer>
 
       {splash && <Splash onClose={() => { setSplash(false); speak(GREETING) }} />}
       {logOpen && <LogHours onClose={() => setLogOpen(false)} onSubmit={submitHours} />}

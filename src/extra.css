@@ -13,3 +13,40 @@
 .splash-card img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 140px);min-height:0;object-fit:contain;margin:0 auto;border-radius:12px;border:2.5px solid #15171b}
 .splash-x{position:absolute;top:-12px;right:-12px;z-index:1;width:40px;height:40px;border-radius:999px;border:2.5px solid #15171b;background:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:2px 2px #15171b}
 .splash-x:hover{background:#F5C518}
+
+/* ---------- Responsive: desktop, phones, foldables (iPhone Duo dual-pane + cover screen) ---------- */
+html, body { overflow-x: clip; }
+.min-h-screen { min-height: 100dvh; }
+@media (min-width: 64rem) { .lg\:h-screen { height: 100dvh; } }
+.app-root { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.app-header { padding-top: max(.75rem, env(safe-area-inset-top)); }
+@media (min-width: 64rem) { .app-header { height: calc(72px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); } }
+.app-footer {
+  border-top: 3px solid #15171b; background: #FFFDF7; color: rgb(21 23 27 / .7);
+  font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center; letter-spacing: .01em;
+  padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom));
+}
+.app-toast { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+.splash-backdrop, .fixed.inset-0.z-50 {
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+[aria-label^="Pigeon respect"] ol { flex-wrap: wrap; }
+/* Touch targets on phones/tablets */
+@media (pointer: coarse) {
+  [role="group"][aria-label="Quick replies"] button, form button, header button, .voice-toggle { min-height: 44px; }
+}
+/* Narrow cover/outer displays */
+@media (max-width: 380px) {
+  .app-header p { font-size: 15px !important; }
+  .app-header > p:first-child { font-size: 19px !important; }
+  [role="group"][aria-label="Quick replies"] button { font-size: 15px; padding-inline: .7rem; }
+  .voice-toggle { top: 8px; right: 8px; font-size: 12px; }
+}
+/* Below desktop: voice toggle sits in flow (no overlap with the respect meter) */
+@media (max-width: 63.99rem) {
+  .voice-toggle { position: relative; top: auto; right: auto; display: block; margin: 10px 10px -6px auto; }
+}
+@media (max-width: 380px) {
+  .app-header > div { flex-wrap: wrap; row-gap: 6px; }
+  .app-header > div > div { flex-basis: 100%; }
+}

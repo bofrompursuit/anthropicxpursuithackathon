@@ -1,8 +1,10 @@
+import { cors } from '../server/cors.js'
 import { askPigeon } from '../server/pigeon.js'
 import { getGiving } from '../server/giving.js'
 
 // Vercel serverless function: POST /api/pigeon { history: [{role, content}] }
 export default async function handler(req: any, res: any) {
+  if (cors(req, res)) return
   if (req.method !== 'POST') return res.status(405).end()
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body

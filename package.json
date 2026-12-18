@@ -7,10 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:ios": "VITE_API_BASE=https://anthropicxpursuithackathon.vercel.app vite build && cap sync ios"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "@diffusionstudio/vits-web": "^1.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
