@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   appId: 'org.pursuit.pigeonofgenerosity',
   appName: 'Pigeon of Generosity',
   webDir: 'dist',
-  ios: { contentInset: 'never', backgroundColor: '#FFFDF7' },
+  ios: { contentInset: 'never', backgroundColor: '#15171b' },
 }
 
 export default config
