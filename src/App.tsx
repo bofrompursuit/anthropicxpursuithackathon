@@ -17,7 +17,7 @@ const ORGS: Record<OrgKey, { name: string; ein: string; city: string; status: 'L
 }
 const ORG_KEYS: OrgKey[] = ['astoria', 'sunnyside', 'commonpoint']
 const LEVELS = ['Suspect', 'Stepping Up', 'Fresh Kicks', 'Bodega Boss']
-const PIGEON_IMGS = ['/assets/pigeon-suspect.png', '/assets/pigeon-stepping-up.png', '/assets/pigeon-fresh-kicks.png', '/assets/pigeon-bodega-boss.png']
+const PIGEON_IMGS = ['/pigeon/pigeon-suspect.png', '/pigeon/pigeon-stepping-up.png', '/pigeon/pigeon-fresh-kicks.png', '/pigeon/pigeon-bodega-boss.png']
 const PIGEON_ALTS = [
   'The pigeon, in a red and green beanie and scarf, eyes you suspiciously next to a half-eaten bagel',
   'The pigeon stands a little taller, still unimpressed',
@@ -25,7 +25,7 @@ const PIGEON_ALTS = [
   'The pigeon wears a gold crown and holds up a bagel',
 ]
 const GOAL = 50
-const BG = '/assets/street-bg-midtown.jpg'
+const BG = '/bg/street-bg-v2.jpg'
 let seq = 0
 const uid = (p: string) => `${p}-${++seq}`
 const QUESTS: Record<OrgKey, [string, number]> = {
@@ -271,7 +271,7 @@ function Btn({ children, onClick, variant = 'yellow', className = '', type = 'bu
 const CalIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" /></svg>
 const MailIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" strokeLinejoin="round" /></svg>
 
-function QuestCard({ quest: q, onCalendar, onEmail }: { quest: Quest; onCalendar: () => void; onEmail: () => void }) {
+function QuestCard({ quest: q, onCommit, onCalendar, onEmail }: { quest: Quest; onCommit: () => void; onCalendar: () => void; onEmail: () => void }) {
   const o = ORGS[q.org]
   return (
     <article className="glass comic anim-slide-in w-full p-5">
@@ -292,6 +292,7 @@ function QuestCard({ quest: q, onCalendar, onEmail }: { quest: Quest; onCalendar
         <span className="font-display tracking-wide text-scarf-red">PIGEON TAKE:</span> {q.take}
       </div>
       <div className="mt-4 flex flex-wrap gap-2.5">
+        <Btn variant="ink" onClick={onCommit}>I'll do this</Btn>
         <Btn onClick={onCalendar}><CalIcon /> Grab Calendar Invite (.ics)</Btn>
         <Btn variant="white" onClick={onEmail}><MailIcon /> Email them</Btn>
       </div>
@@ -511,6 +512,7 @@ export default function App() {
   const [input, setInput] = useState('')
   const [voiceOn, setVoiceOn] = useState(true)
   const [splash, setSplash] = useState(true)
+  const [sessionHours, setSessionHours] = useState(0)
   const [listening, setListening] = useState(false)
   const [giving, setGiving] = useState<Giving | null>(null)
   const lastOrg = useRef<OrgKey>('astoria')
@@ -567,7 +569,7 @@ export default function App() {
   const chip = (c: string) => {
     if (typing) return
     switch (c) {
-      case 'Put me to work': return turn({ user: 'I have 2 hours Saturday in Astoria', reply: 'Coo. Two free hours on a Saturday? Look at you.', quest: quest('astoria'), level: 1 })
+      case 'Put me to work': return turn({ user: 'I have 2 hours Saturday in Astoria', reply: 'Coo. Two free hours on a Saturday? Look at you.', quest: quest('astoria') })
       case 'I like talking to people': return turn({ user: c, reply: 'Coo. A talker. I respect a bird with opinions. Go use that mouth for good.', quest: quest('commonpoint') })
       case 'Keep it local': return turn({ user: c, reply: 'Coo. Stay in the neighborhood. I never leave my block either.', quest: quest('sunnyside') })
       case "I've only got 15 minutes": return turn({ user: c, reply: "Coo. Fifteen minutes. That's one pigeon lunch. Doable.", quest: softQuest('astoria') })
@@ -596,7 +598,7 @@ export default function App() {
     if (s.includes('sunnyside') || s.includes('local')) return { user: t, reply: 'Coo. Close to home. Smart bird.', quest: quest('sunnyside') }
     if (s.includes('talk') || s.includes('people')) return { user: t, reply: 'Coo. A talker. Go use that mouth for good.', quest: quest('commonpoint') }
     if (s.includes('15') || s.includes('fifteen') || s.includes('minute') || s.includes('quick')) return { user: t, reply: "Coo. Fifteen minutes. That's one pigeon lunch.", quest: softQuest('astoria') }
-    if (s.includes('astoria') || s.includes('hour') || s.includes('saturday')) return { user: t, reply: 'Coo. Two free hours on a Saturday? Look at you.', quest: quest('astoria'), level: 1 }
+    if (s.includes('astoria') || s.includes('hour') || s.includes('saturday')) return { user: t, reply: 'Coo. Two free hours on a Saturday? Look at you.', quest: quest('astoria') }
     return { user: t, reply: "Coo. Couldn't hear you over the bus. Here's something anyway.", quest: quest(lastOrg.current) }
   }
 
@@ -616,7 +618,7 @@ export default function App() {
       const r = await fetch('/api/pigeon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history }) })
       if (!r.ok) throw new Error(String(r.status))
       const p = (await r.json()) as { reply: string; org: OrgKey | null; quick: boolean }
-      next = { reply: p.reply, quest: p.org ? (p.quick ? softQuest(p.org) : quest(p.org)) : undefined, level: p.org ? 1 : undefined, delay: 0 }
+      next = { reply: p.reply, quest: p.org ? (p.quick ? softQuest(p.org) : quest(p.org)) : undefined, delay: 0 }
     } catch {
       next = { ...scripted(t), user: undefined, delay: 600 }
     }
@@ -645,6 +647,12 @@ export default function App() {
     r.start()
   }
 
+  const commitQuest = (q: Quest) => {
+    lastOrg.current = q.org
+    showToast('Quest accepted')
+    turn({ reply: "Coo. Look who's steppin' up. Now lock it in: grab the invite or email 'em.", level: 1, delay: 600 })
+  }
+
   const questAction = (q: Quest, kind: 'ics' | 'email') => {
     if (kind === 'ics') { downloadIcs(q); showToast('Invite downloaded') } else { openEmail(q); showToast('Email draft opened') }
     lastOrg.current = q.org
@@ -658,8 +666,11 @@ export default function App() {
     setHours((h) => ({ ...h, [v.org]: h[v.org] + v.hours }))
     setCheckins((c) => [{ id: uid('c'), who: v.team, hrs: v.hours, org: v.org, when: 'just now' }, ...c])
     setTyping(false)
-    setMsgs((m) => [...m, { id: uid('m'), kind: 'pigeon', text: 'You can have half my bagel. Respect.' }])
-    bumpLevel(3)
+    const logged = sessionHours + v.hours
+    setSessionHours(logged)
+    const boss = logged >= 2
+    setMsgs((m) => [...m, { id: uid('m'), kind: 'pigeon', text: boss ? 'You can have half my bagel. Respect. Bodega Boss.' : "Coo. One hour's a start. Log another and we tawk crowns." }])
+    if (boss) bumpLevel(3)
     showToast(`${v.hours} ${v.hours === 1 ? 'hr' : 'hrs'} logged`)
   }
 
@@ -700,7 +711,7 @@ export default function App() {
                 <div className="flex min-h-full flex-col justify-end gap-3 pb-1">
                   {history.length === 0 && !typing && <p className="glass self-start px-4 py-2 text-[16px] font-semibold text-ink/70">Earlier messages stack up here. Tap a chip below.</p>}
                   {history.map((m) =>
-                    m.kind === 'quest' ? <QuestCard key={m.id} quest={m.quest} onCalendar={() => questAction(m.quest, 'ics')} onEmail={() => questAction(m.quest, 'email')} />
+                    m.kind === 'quest' ? <QuestCard key={m.id} quest={m.quest} onCommit={() => commitQuest(m.quest)} onCalendar={() => questAction(m.quest, 'ics')} onEmail={() => questAction(m.quest, 'email')} />
                     : m.kind === 'user' ? <p key={m.id} className="comic anim-slide-in max-w-[85%] self-end rounded-2xl rounded-br-md bg-taxi px-4 py-2.5 text-[18px] font-bold">{m.text}</p>
                     : <p key={m.id} className="glass comic anim-slide-in max-w-[85%] self-start rounded-2xl rounded-bl-md px-4 py-2.5 text-[18px] font-semibold"><span className="mr-1.5 font-display text-[14px] font-semibold tracking-wide text-scarf-green uppercase">Pigeon</span>{m.text}</p>,
                   )}
