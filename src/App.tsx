@@ -133,10 +133,25 @@ function browserSpeak(text: string) {
   u.rate = 1.1
   speechSynthesis.speak(u)
 }
+let cloudVoice = true // ElevenLabs via /api/tts; turns off after a failure so we don't keep waiting on it
 async function speak(text: string) {
   stopSpeaking()
   const my = speakSeq
   const line = nyc(text)
+  if (cloudVoice) {
+    try {
+      const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: line }) })
+      if (my !== speakSeq) return
+      if (r.ok) {
+        const blob = await r.blob()
+        if (my !== speakSeq) return
+        audio = new Audio(URL.createObjectURL(blob))
+        await audio.play()
+        return
+      }
+      cloudVoice = false
+    } catch { cloudVoice = false }
+  }
   if (neural) {
     try {
       const wav = await neural.predict({ text: line, voiceId: NEURAL_VOICE })

@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { getGiving } from './server/giving.js'
 import { askPigeon } from './server/pigeon.js'
+import { synth } from './server/tts.js'
 
 // Dev-server twin of api/giving.ts (Vercel). Key stays server-side.
 function pigeon(key?: string, gbKey?: string): Plugin {
@@ -26,6 +27,22 @@ function pigeon(key?: string, gbKey?: string): Plugin {
   }
 }
 
+function tts(key?: string, voice?: string): Plugin {
+  return {
+    name: 'elevenlabs-tts',
+    configureServer(server) {
+      server.middlewares.use('/api/tts', async (req, res) => {
+        let body = ''
+        for await (const c of req) body += c
+        const audio = await synth(JSON.parse(body || '{}').text, key, voice).catch(() => null)
+        if (!audio) { res.statusCode = 503; return res.end('tts unavailable') }
+        res.setHeader('Content-Type', 'audio/mpeg')
+        res.end(Buffer.from(audio))
+      })
+    },
+  }
+}
+
 function givebutter(key?: string): Plugin {
   return {
     name: 'givebutter-proxy',
@@ -41,7 +58,7 @@ function givebutter(key?: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), givebutter(env.GIVEBUTTER_API_KEY), pigeon(env.ANTHROPIC_API_KEY, env.GIVEBUTTER_API_KEY)],
+    plugins: [react(), givebutter(env.GIVEBUTTER_API_KEY), pigeon(env.ANTHROPIC_API_KEY, env.GIVEBUTTER_API_KEY), tts(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID)],
     optimizeDeps: { exclude: ['@diffusionstudio/vits-web'] },
   }
 })
