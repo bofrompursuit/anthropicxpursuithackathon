@@ -74,51 +74,54 @@ struct PigeonWidgetView: View {
                 .gaugeStyle(.accessoryCircularCapacity)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("PIGEON").font(.caption2.weight(.heavy))
+                Text("PIGEON OF GENEROSITY").font(.caption2.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.6)
                 Text("\(s.hours)/\(s.goal) hrs").font(.headline)
                 Text("\(s.raisedLabel) raised").font(.caption)
             }
         case .systemMedium:
-            HStack(spacing: 10) {
-                Image("PigeonThumbsUp").resizable().scaledToFit().frame(width: 118, height: 118).offset(x: -6, y: 6)
+            // Image and text sit side by side in separate columns: nothing overlaps.
+            HStack(spacing: 12) {
+                Image("PigeonThumbsUp").resizable().scaledToFit().frame(width: 104, height: 104)
                 VStack(alignment: .leading, spacing: 4) {
                     header
                     HStack(spacing: 8) {
-                        ZStack { Ring(progress: s.progress, lineWidth: 6) }.frame(width: 26, height: 26)
+                        Ring(progress: s.progress, lineWidth: 6).frame(width: 24, height: 24)
                         Text("\(s.hours) / \(s.goal) hrs").font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    Text("\(s.raisedLabel) raised").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                    Text("\(s.raisedLabel) raised").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
                     Text(s.pigeonSays).font(.caption.weight(.semibold)).foregroundStyle(taxi).lineLimit(2)
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         default: // systemSmall, also used by StandBy
-            ZStack(alignment: .bottomTrailing) {
-                Image("PigeonThumbsUp").resizable().scaledToFit()
-                    .frame(width: 92, height: 92).offset(x: 14, y: 12)
-                VStack(alignment: .leading, spacing: 4) {
-                    header
-                    HStack(spacing: 6) {
-                        ZStack {
-                            Ring(progress: s.progress, lineWidth: 7)
-                            Text("\(s.hours)").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                        }.frame(width: 40, height: 40)
-                        Text("of \(s.goal)\nhrs").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.85))
-                    }
+            // Top row: ring + hours, pigeon in its own slot on the right. Bottom: dollars, full width.
+            VStack(alignment: .leading, spacing: 6) {
+                header
+                HStack(alignment: .center, spacing: 6) {
+                    ZStack {
+                        Ring(progress: s.progress, lineWidth: 6)
+                        Text("\(s.hours)").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    }.frame(width: 38, height: 38)
+                    Text("of \(s.goal)\nhrs").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.85)).fixedSize()
                     Spacer(minLength: 0)
-                    Text(s.raisedLabel).font(.system(size: 19, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                    Text("raised").font(.caption2.weight(.semibold)).foregroundStyle(taxi)
+                    Image("PigeonThumbsUp").resizable().scaledToFit().frame(width: 58, height: 58)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                Spacer(minLength: 0)
+                Text(s.raisedLabel).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text("raised").font(.caption2.weight(.semibold)).foregroundStyle(taxi)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 
     var header: some View {
-        HStack(spacing: 0) {
-            Text("PIGEON ").foregroundStyle(.white)
-            Text("GENEROSITY").foregroundStyle(taxi)
-        }.font(.system(size: 11, weight: .heavy, design: .rounded))
+        (Text("PIGEON ").foregroundColor(.white)
+         + Text("OF ").foregroundColor(.white.opacity(0.7))
+         + Text("GENEROSITY").foregroundColor(taxi))
+            .font(.system(size: 11, weight: .heavy, design: .rounded))
+            .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 
@@ -131,8 +134,8 @@ struct PigeonWidget: Widget {
                 PigeonWidgetView(entry: entry).padding().background(evergreen)
             }
         }
-        .configurationDisplayName("Queens Challenge")
-        .description("Volunteer hours and dollars raised, from the pigeon.")
+        .configurationDisplayName("Pigeon of Generosity")
+        .description("Queens Challenge hours and dollars raised.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
