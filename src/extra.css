@@ -58,12 +58,17 @@ aside.bg-asphalt { padding-right: max(1.5rem, env(safe-area-inset-right)); paddi
 /* ---------- Chat column: header, feed, pills and input share one edge ---------- */
 .chat-col > * { box-sizing: border-box; }
 /* Feed bleeds 8px past the column so hard shadows/borders aren't clipped, while card edges stay flush with the pills and input bar */
-.chat-feed { margin-inline: -8px; padding: 4px 8px 8px; scrollbar-gutter: stable; overflow-anchor: auto; }
+.chat-feed { margin-inline: -8px; padding: 8px 8px 12px; scroll-padding-block: 8px 12px; scrollbar-gutter: stable; overflow-anchor: auto; }
 .chat-feed > div > * { overflow-anchor: auto; }
-/* Short laptop / split-screen heights: pills become one horizontally scrolling row so the feed keeps room */
+/* Short laptop / split-screen heights: compact wrapping pills (no horizontal scrollbar) so the feed keeps room */
 @media (min-width: 64rem) and (max-height: 820px) {
   .chat-pills { padding: .5rem; }
-  .chat-pills [role="group"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
-  .chat-pills button { flex-shrink: 0; white-space: nowrap; padding-block: .25rem; }
+  .chat-pills [role="group"] { flex-wrap: wrap; gap: .375rem; }
+  .chat-pills button { white-space: nowrap; padding: .25rem .625rem; font-size: .75rem; line-height: 1rem; border-width: 2px; }
   .chat-col [aria-label^="Pigeon respect"] { padding: .5rem .875rem; gap: .375rem; }
+  .chat-col { gap: .5rem; }
+  .chat-col form { padding: .25rem; }
+  .chat-col form .mic-btn { width: 36px; height: 36px; font-size: 17px; }
+  .chat-col form input { padding-block: .25rem; font-size: 16px; }
+  .chat-col form button[type="submit"] { padding-block: .375rem; }
 }
