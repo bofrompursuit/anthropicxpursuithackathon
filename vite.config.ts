@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { getGiving } from './server/giving.js'
 import { askPigeon } from './server/pigeon.js'
 import { synth } from './server/tts.js'
+import { getStatus } from './server/status.js'
 
 // Dev-server twin of api/giving.ts (Vercel). Key stays server-side.
 function pigeon(key?: string, gbKey?: string): Plugin {
@@ -47,6 +48,10 @@ function givebutter(key?: string): Plugin {
   return {
     name: 'givebutter-proxy',
     configureServer(server) {
+      server.middlewares.use('/api/status', async (_req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify(await getStatus(key)))
+      })
       server.middlewares.use('/api/giving', async (_req, res) => {
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify(await getGiving(key)))

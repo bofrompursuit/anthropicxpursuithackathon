@@ -9,9 +9,109 @@
   "theme_color": "#15171b",
   "background_color": "#FFFDF7",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "/",
+  "shortcuts": [
+    {
+      "name": "Put me to work",
+      "short_name": "Get a quest",
+      "description": "Get a volunteer quest from the pigeon",
+      "url": "/?action=work",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Log hours",
+      "short_name": "Log hours",
+      "description": "Log volunteer hours for the Queens Challenge",
+      "url": "/?action=log",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Who's donating?",
+      "short_name": "Donations",
+      "description": "Hear the Givebutter fundraising update",
+      "url": "/?action=donate",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mission board",
+      "short_name": "Mission board",
+      "description": "Challenge hours and fundraising at a glance",
+      "url": "/widget.html",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "Queens Challenge",
+      "short_name": "Challenge",
+      "description": "Challenge hours and dollars raised, live.",
+      "tag": "pigeon-status",
+      "template": "pigeon-status",
+      "ms_ac_template": "/widgets/status-template.json",
+      "data": "/api/status",
+      "type": "application/json",
+      "auth": false,
+      "update": 900,
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "/icon.png",
+          "sizes": "512x512",
+          "label": "Queens Challenge widget"
+        }
+      ]
+    }
   ]
 }

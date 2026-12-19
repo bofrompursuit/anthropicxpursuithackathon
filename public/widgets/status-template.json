@@ -1,0 +1,15 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    { "type": "TextBlock", "text": "PIGEON OF GENEROSITY", "weight": "Bolder", "size": "Small", "color": "Accent" },
+    { "type": "TextBlock", "text": "${challenge}: ${hours} / ${goal} hrs", "weight": "Bolder", "size": "Large", "wrap": true },
+    { "type": "TextBlock", "text": "${raisedLabel} raised on Givebutter", "wrap": true },
+    { "type": "TextBlock", "text": "${pigeonSays}", "isSubtle": true, "wrap": true, "spacing": "Small" }
+  ],
+  "actions": [
+    { "type": "Action.OpenUrl", "title": "Log hours", "url": "/?action=log" },
+    { "type": "Action.OpenUrl", "title": "Get a quest", "url": "/?action=work" }
+  ]
+}

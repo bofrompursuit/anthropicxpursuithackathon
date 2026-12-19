@@ -52,5 +52,48 @@
 	<string>The pigeon listens when you tap the mic so you can talk to it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Your words are turned into text so the pigeon can answer you.</string>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>pigeon.work</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Put me to work</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>Get a volunteer quest</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>figure.walk</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>pigeon.log</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log hours</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>Queens Challenge</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>clock.badge.checkmark</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>pigeon.donate</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Who's donating?</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>Givebutter update</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>dollarsign.circle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>pigeon.board</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Mission board</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>Hours and dollars</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>chart.bar</string>
+		</dict>
+	</array>
 </dict>
 </plist>

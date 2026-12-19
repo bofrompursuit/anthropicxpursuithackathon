@@ -538,6 +538,28 @@ export default function App() {
   const tweened = useTween(totalHours, reduced)
 
   useEffect(() => { fetch(`${API}/api/giving`).then((r) => r.json()).then(setGiving).catch(() => {}) }, [])
+
+  // Quick actions: PWA manifest shortcuts (?action=...) and iOS home-screen long-press (native calls window.pigeonAction).
+  const actionRef = useRef<(a: string, tries?: number) => void>(() => {})
+  actionRef.current = (a, tries = 0) => {
+    setSplash(false)
+    if (a === 'log') setLogOpen(true)
+    else if (a === 'work') chip('Put me to work')
+    else if (a === 'donate') {
+      if (!giving && tries < 10) { window.setTimeout(() => actionRef.current(a, tries + 1), 400); return }
+      chip("Who's donating?")
+    } else if (a === 'board') document.querySelector('aside')?.scrollIntoView({ behavior: 'smooth' })
+  }
+  useEffect(() => {
+    const w = window as any
+    w.pigeonAction = (a: string) => actionRef.current(a)
+    const pending = new URLSearchParams(location.search).get('action') || w.__pigeonAction
+    if (pending) {
+      w.__pigeonAction = undefined
+      window.history.replaceState(null, '', location.pathname)
+      window.setTimeout(() => actionRef.current(pending), 300)
+    }
+  }, [])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   useEffect(() => { speechSynthesis?.getVoices(); warmVoice() }, [])
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)) }

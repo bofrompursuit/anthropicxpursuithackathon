@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import WebKit
 
 private let ink = UIColor(red: 0x15 / 255, green: 0x17 / 255, blue: 0x1b / 255, alpha: 1)
 
@@ -13,6 +14,26 @@ final class FullBleedBridgeViewController: CAPBridgeViewController {
         webView?.backgroundColor = ink
         webView?.scrollView.backgroundColor = ink
         webView?.scrollView.contentInsetAdjustmentBehavior = .never
+        NotificationCenter.default.addObserver(forName: QuickActions.notification, object: nil, queue: .main) { [weak self] note in
+            if let action = note.object as? String { self?.runQuickAction(action) }
+        }
+    }
+
+    // Cold launch: hand the pending action to the web app before its scripts run.
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let config = super.webViewConfiguration(for: instanceConfiguration)
+        if let action = QuickActions.pending {
+            QuickActions.pending = nil
+            let js = "window.__pigeonAction = '\(action)';"
+            config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        return config
+    }
+
+    // App already running: call straight into the web app.
+    private func runQuickAction(_ action: String) {
+        QuickActions.pending = nil
+        webView?.evaluateJavaScript("window.pigeonAction && window.pigeonAction('\(action)')")
     }
 
     override func viewDidLayoutSubviews() {

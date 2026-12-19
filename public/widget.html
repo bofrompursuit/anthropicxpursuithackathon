@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pigeon · Mission Board</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#15171b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800&display=swap" />
+  <style>
+    /* Compact live status card: home-screen bookmark, StandBy / landscape, or embed. */
+    html, body { margin: 0; height: 100dvh; background: #15171b; color: #fff; font-family: Nunito, system-ui, sans-serif; overflow: hidden; }
+    body { display: grid; place-items: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+    a.card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(12px, 4vw, 28px); width: min(92vw, 720px); padding: clamp(14px, 4vw, 28px); border: 3px solid #F5C518; border-radius: 24px; background: #23262c; color: inherit; text-decoration: none; box-sizing: border-box; }
+    svg { width: clamp(90px, 28vw, 180px); height: auto; }
+    .k { font: 600 clamp(11px, 2.6vw, 15px) Fredoka, sans-serif; letter-spacing: .14em; color: #F5C518; text-transform: uppercase; }
+    .big { font: 700 clamp(26px, 8vw, 56px)/1 Fredoka, sans-serif; margin: 4px 0 6px; }
+    .sub { font-size: clamp(14px, 3.6vw, 20px); opacity: .85; }
+    .say { margin-top: 8px; font-size: clamp(13px, 3.2vw, 17px); color: #FFE66B; }
+    .meta { margin-top: 6px; font-size: 12px; opacity: .5; }
+    @media (max-width: 340px) { a.card { grid-template-columns: 1fr; text-align: center; } svg { margin: 0 auto; } }
+  </style>
+</head>
+<body>
+  <a class="card" href="/" aria-label="Open Pigeon of Generosity">
+    <svg viewBox="0 0 132 132" aria-hidden="true">
+      <circle cx="66" cy="66" r="52" fill="none" stroke="rgb(255 255 255 / .14)" stroke-width="14" />
+      <circle id="ring" cx="66" cy="66" r="52" fill="none" stroke="#F5C518" stroke-width="14" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 66 66)" />
+      <text id="pct" x="66" y="74" text-anchor="middle" fill="#fff" font-family="Fredoka" font-weight="700" font-size="28">–</text>
+    </svg>
+    <div>
+      <div class="k" id="k">Queens Challenge</div>
+      <div class="big" id="hrs">– / 50 hrs</div>
+      <div class="sub" id="raised">Loading…</div>
+      <div class="say" id="say"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </a>
+  <script>
+    async function load() {
+      try {
+        const s = await (await fetch('/api/status', { cache: 'no-store' })).json()
+        document.getElementById('k').textContent = s.challenge
+        document.getElementById('hrs').textContent = `${s.hours} / ${s.goal} hrs`
+        document.getElementById('pct').textContent = `${s.hoursPct}%`
+        document.getElementById('ring').style.strokeDashoffset = 326.7 * (1 - Math.min(1, s.hours / s.goal))
+        document.getElementById('raised').textContent = `${s.raisedLabel} raised${s.topCampaign ? ' · top: ' + s.topCampaign : ''}`
+        document.getElementById('say').textContent = s.pigeonSays
+        document.getElementById('meta').textContent = `${s.live ? 'Live' : 'Demo data'} · updated ${new Date(s.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+      } catch { document.getElementById('raised').textContent = 'Offline. Coo.' }
+    }
+    load(); setInterval(load, 60000)
+  </script>
+</body>
+</html>
