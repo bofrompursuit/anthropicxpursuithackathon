@@ -1,6 +1,6 @@
 // Rebuilt from the published Figma Make prototype (growth-book-81073387.figma.site),
 // plus: the pigeon talks (Web Speech API) and a Givebutter fundraising panel.
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 
 type OrgKey = 'astoria' | 'sunnyside' | 'commonpoint'
 type Quest = { id: string; title: string; org: OrgKey; minutes: number; take: string; task?: string }
@@ -196,7 +196,7 @@ function TypingDots() {
 
 function RespectMeter({ level }: { level: number }) {
   return (
-    <div className="glass comic inline-flex flex-col gap-2 px-4 py-3" aria-label={`Pigeon respect: ${LEVELS[level]}`}>
+    <div className="glass comic flex flex-col gap-2 px-4 py-3" aria-label={`Pigeon respect: ${LEVELS[level]}`}>
       <p className="font-display text-[17px] font-semibold tracking-wide uppercase">Pigeon respect: <span className="text-scarf-red">{LEVELS[level]}</span></p>
       <ol className="flex gap-1.5">
         {LEVELS.map((l, i) => (
@@ -530,6 +530,15 @@ export default function App() {
   const lastOrg = useRef<OrgKey>('astoria')
   const timers = useRef<number[]>([])
   const scroller = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [narrowInput, setNarrowInput] = useState(false)
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setNarrowInput(el.clientWidth < 340))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const recRef = useRef<any>(null)
   const voiceRef = useRef(voiceOn)
   voiceRef.current = voiceOn
@@ -578,8 +587,15 @@ export default function App() {
     }
   }, [lastPigeon])
 
+  // New message: scroll to the bottom, unless the newest card is taller than the feed;
+  // then align its top so the heading is never cut off.
   useEffect(() => {
-    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
+    const el = scroller.current
+    const last = el?.firstElementChild?.lastElementChild as HTMLElement | null | undefined
+    if (!el) return
+    const tall = last && last.offsetHeight > el.clientHeight - 16
+    const top = tall ? last!.offsetTop - 8 : el.scrollHeight
+    requestAnimationFrame(() => el.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }))
   }, [history.length, reduced])
 
   const bumpLevel = (l: number) => setLevel((c) => Math.max(c, l))
@@ -735,14 +751,14 @@ export default function App() {
             <Pigeon level={level} reduced={reduced} />
           </div>
           <div className="relative z-20 flex flex-col gap-4 p-4 sm:p-5 lg:pointer-events-none lg:h-full lg:p-6">
-            <div className="lg:pointer-events-auto"><RespectMeter level={level} /></div>
-            <div className="flex flex-col items-center lg:hidden">
-              <div className="w-full max-w-[420px]"><Bubble text={bubbleText} typing={typing} tail="center" /></div>
-              <div className="relative mt-3 size-[272px]"><Pigeon level={level} reduced={reduced} /></div>
-            </div>
-            <div className="flex w-full flex-col gap-3 lg:pointer-events-auto lg:min-h-0 lg:flex-1 lg:w-[58%] lg:max-w-[560px]">
-              <div ref={scroller} className="scroll-thin max-h-[560px] min-h-0 overflow-y-auto pr-1 lg:max-h-none lg:flex-1" aria-live="polite">
-                <div className="flex min-h-full flex-col justify-end gap-3 pb-1">
+            <div className="chat-col flex w-full flex-col gap-3 lg:pointer-events-auto lg:h-full lg:min-h-0 lg:overflow-hidden lg:w-[58%] lg:max-w-[560px]">
+              <div className="shrink-0"><RespectMeter level={level} /></div>
+              <div className="flex flex-col items-center lg:hidden">
+                <div className="w-full max-w-[420px]"><Bubble text={bubbleText} typing={typing} tail="center" /></div>
+                <div className="relative mt-3 size-[272px]"><Pigeon level={level} reduced={reduced} /></div>
+              </div>
+              <div ref={scroller} className="chat-feed scroll-thin relative max-h-[560px] min-h-0 overflow-y-auto lg:max-h-none lg:flex-1" aria-live="polite">
+                <div className="flex min-h-full flex-col justify-end gap-3">
                   {history.length === 0 && !typing && <p className="glass self-start px-4 py-2 text-[16px] font-semibold text-ink/70">Earlier messages stack up here. Tap a chip below.</p>}
                   {history.map((m) =>
                     m.kind === 'quest' ? <QuestCard key={m.id} quest={m.quest} onCommit={() => commitQuest(m.quest)} onCalendar={() => questAction(m.quest, 'ics')} onEmail={() => questAction(m.quest, 'email')} />
@@ -751,7 +767,7 @@ export default function App() {
                   )}
                 </div>
               </div>
-              <div className="glass comic p-3">
+              <div className="chat-pills glass comic shrink-0 p-3">
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Quick replies">
                   {CHIPS.map((c) => (
                     <button key={c} type="button" onClick={() => chip(c)} disabled={typing}
@@ -759,10 +775,10 @@ export default function App() {
                   ))}
                 </div>
               </div>
-              <form onSubmit={onSend} className="glass comic flex items-center gap-2 p-2">
+              <form onSubmit={onSend} className="glass comic flex shrink-0 items-center gap-2 p-2">
                 <label htmlFor="msg" className="sr-only">Message the pigeon</label>
                 <button type="button" onClick={toggleMic} className={`comic mic-btn ${listening ? 'on' : ''}`} aria-label={listening ? 'Stop listening' : 'Talk to the pigeon'} aria-pressed={listening}>🎤</button>
-                <input id="msg" value={input} onChange={(e) => setInput(e.target.value)} placeholder={listening ? 'Listening… go ahead, coo.' : 'Message the pigeon... e.g. I have 2 hours Saturday in Astoria'}
+                <input ref={inputRef} id="msg" value={input} onChange={(e) => setInput(e.target.value)} placeholder={listening ? 'Listening… go ahead, coo.' : (narrowInput ? 'e.g. 2 hrs Saturday' : 'Message the pigeon… e.g. 2 hrs Saturday')}
                   className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[18px] font-semibold placeholder:text-ink/50 focus:outline-none" />
                 <Btn type="submit" variant="ink" disabled={!input.trim() || typing} className="shrink-0 px-4 py-2">Send</Btn>
               </form>
@@ -779,7 +795,7 @@ export default function App() {
 
       <footer className="app-footer">
         Builders:{' '}
-        {BUILDERS.map((b, i) => <span key={b} className="whitespace-nowrap">{b}{i < BUILDERS.length - 1 ? ' | ' : ''}</span>)}
+        {BUILDERS.map((b, i) => <Fragment key={b}><span className="whitespace-nowrap">{b}</span>{i < BUILDERS.length - 1 ? ' | ' : ''}</Fragment>)}
       </footer>
 
       {splash && <Splash onClose={() => { unlockAudio(); setSplash(false); speak(GREETING) }} />}

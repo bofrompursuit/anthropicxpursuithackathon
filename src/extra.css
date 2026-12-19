@@ -54,3 +54,16 @@ aside.bg-asphalt { padding-right: max(1.5rem, env(safe-area-inset-right)); paddi
   .app-header > div { flex-wrap: wrap; row-gap: 6px; }
   .app-header > div > div { flex-basis: 100%; }
 }
+
+/* ---------- Chat column: header, feed, pills and input share one edge ---------- */
+.chat-col > * { box-sizing: border-box; }
+/* Feed bleeds 8px past the column so hard shadows/borders aren't clipped, while card edges stay flush with the pills and input bar */
+.chat-feed { margin-inline: -8px; padding: 4px 8px 8px; scrollbar-gutter: stable; overflow-anchor: auto; }
+.chat-feed > div > * { overflow-anchor: auto; }
+/* Short laptop / split-screen heights: pills become one horizontally scrolling row so the feed keeps room */
+@media (min-width: 64rem) and (max-height: 820px) {
+  .chat-pills { padding: .5rem; }
+  .chat-pills [role="group"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .chat-pills button { flex-shrink: 0; white-space: nowrap; padding-block: .25rem; }
+  .chat-col [aria-label^="Pigeon respect"] { padding: .5rem .875rem; gap: .375rem; }
+}
