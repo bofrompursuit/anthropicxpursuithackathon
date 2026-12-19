@@ -5,6 +5,8 @@ import SwiftUI
 // from the same /api/status endpoint the web widget uses.
 private let statusURL = URL(string: "https://anthropicxpursuithackathon.vercel.app/api/status")!
 private let ink = Color(red: 0x15 / 255, green: 0x17 / 255, blue: 0x1b / 255)
+// Christmas evergreen background (pairs with the pigeon's red-and-green beanie and scarf).
+private let evergreen = LinearGradient(colors: [Color(red: 0x1F / 255, green: 0x6B / 255, blue: 0x45 / 255), Color(red: 0x0E / 255, green: 0x3B / 255, blue: 0x26 / 255)], startPoint: .topLeading, endPoint: .bottomTrailing)
 private let taxi = Color(red: 0xF5 / 255, green: 0xC5 / 255, blue: 0x18 / 255)
 private let red = Color(red: 0xD2 / 255, green: 0x38 / 255, blue: 0x2F / 255)
 private let green = Color(red: 0x2E / 255, green: 0x8B / 255, blue: 0x57 / 255)
@@ -77,35 +79,37 @@ struct PigeonWidgetView: View {
                 Text("\(s.raisedLabel) raised").font(.caption)
             }
         case .systemMedium:
-            HStack(spacing: 14) {
-                ZStack {
-                    Ring(progress: s.progress, lineWidth: 11)
-                    Text("\(Int(s.progress * 100))%").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                }.frame(width: 92, height: 92)
+            HStack(spacing: 10) {
+                Image("PigeonThumbsUp").resizable().scaledToFit().frame(width: 118, height: 118).offset(x: -6, y: 6)
                 VStack(alignment: .leading, spacing: 4) {
                     header
-                    Text("\(s.hours) / \(s.goal) hrs").font(.system(size: 24, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    HStack(spacing: 8) {
+                        ZStack { Ring(progress: s.progress, lineWidth: 6) }.frame(width: 26, height: 26)
+                        Text("\(s.hours) / \(s.goal) hrs").font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    }
                     Text("\(s.raisedLabel) raised").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-                    Text(s.pigeonSays).font(.caption).foregroundStyle(taxi).lineLimit(2)
+                    Text(s.pigeonSays).font(.caption.weight(.semibold)).foregroundStyle(taxi).lineLimit(2)
                 }
                 Spacer(minLength: 0)
             }
         default: // systemSmall, also used by StandBy
-            VStack(alignment: .leading, spacing: 6) {
-                header
-                HStack(alignment: .center, spacing: 8) {
-                    ZStack {
-                        Ring(progress: s.progress)
-                        Text("\(s.hours)").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                    }.frame(width: 52, height: 52)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("of \(s.goal)").font(.caption2).foregroundStyle(.white.opacity(0.7))
-                        Text("hrs").font(.caption.weight(.bold)).foregroundStyle(.white)
+            ZStack(alignment: .bottomTrailing) {
+                Image("PigeonThumbsUp").resizable().scaledToFit()
+                    .frame(width: 92, height: 92).offset(x: 14, y: 12)
+                VStack(alignment: .leading, spacing: 4) {
+                    header
+                    HStack(spacing: 6) {
+                        ZStack {
+                            Ring(progress: s.progress, lineWidth: 7)
+                            Text("\(s.hours)").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                        }.frame(width: 40, height: 40)
+                        Text("of \(s.goal)\nhrs").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.85))
                     }
+                    Spacer(minLength: 0)
+                    Text(s.raisedLabel).font(.system(size: 19, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    Text("raised").font(.caption2.weight(.semibold)).foregroundStyle(taxi)
                 }
-                Spacer(minLength: 0)
-                Text(s.raisedLabel).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                Text("raised").font(.caption2).foregroundStyle(.white.opacity(0.7))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
     }
@@ -113,8 +117,7 @@ struct PigeonWidgetView: View {
     var header: some View {
         HStack(spacing: 0) {
             Text("PIGEON ").foregroundStyle(.white)
-            Text("GENER").foregroundStyle(red)
-            Text("OSITY").foregroundStyle(green)
+            Text("GENEROSITY").foregroundStyle(taxi)
         }.font(.system(size: 11, weight: .heavy, design: .rounded))
     }
 }
@@ -123,9 +126,9 @@ struct PigeonWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PigeonStatus", provider: Provider()) { entry in
             if #available(iOS 17.0, *) {
-                PigeonWidgetView(entry: entry).containerBackground(ink, for: .widget)
+                PigeonWidgetView(entry: entry).containerBackground(for: .widget) { evergreen }
             } else {
-                PigeonWidgetView(entry: entry).padding().background(ink)
+                PigeonWidgetView(entry: entry).padding().background(evergreen)
             }
         }
         .configurationDisplayName("Queens Challenge")
